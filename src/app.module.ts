@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from "@nestjs/core";
+import { ClerkAuthGuard } from "./auth/clerk-auth.guard";
+import { RolesGuard } from "./auth/roles.guard";
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -21,6 +24,7 @@ import * as Joi from 'joi';
       validationSchema: Joi.object({
         NODE_ENV: Joi.string().valid('local', 'development', 'production').default('local'),
         MONGO_URI: Joi.string().required(),
+        CLERK_SECRET_KEY: Joi.string().required(),
       }),
     }),
 
@@ -43,6 +47,14 @@ import * as Joi from 'joi';
   providers: [
     AppService,
     HttpExceptionFilter,
+    {
+      provide: APP_GUARD,
+      useClass: ClerkAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    }
   ],
 })
 export class AppModule { }
