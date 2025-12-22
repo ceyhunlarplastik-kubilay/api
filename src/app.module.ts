@@ -1,0 +1,48 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { MongooseModule } from '@nestjs/mongoose';
+import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
+import { ProductsModule } from './products/products.module';
+import { CategoryModule } from './category/category.module';
+import { SupplierModule } from './supplier/supplier.module';
+import { ProductVersionModule } from './product-version/product-version.module';
+import { ColorModule } from './color/color.module';
+import { MaterialModule } from './material/material.module';
+import { SupplierMappingModule } from './supplier-mapping/supplier-mapping.module';
+import * as Joi from 'joi';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV || "local"}`,
+      validationSchema: Joi.object({
+        NODE_ENV: Joi.string().valid('local', 'development', 'production').default('local'),
+        MONGO_URI: Joi.string().required(),
+      }),
+    }),
+
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        uri: configService.get<string>('MONGO_URI'),
+      }),
+      inject: [ConfigService],
+    }),
+    ProductsModule,
+    CategoryModule,
+    SupplierModule,
+    ProductVersionModule,
+    ColorModule,
+    MaterialModule,
+    SupplierMappingModule
+  ],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    HttpExceptionFilter,
+  ],
+})
+export class AppModule { }
