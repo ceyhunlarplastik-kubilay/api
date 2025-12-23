@@ -8,6 +8,7 @@ import { Reflector } from "@nestjs/core";
 import { verifyToken } from "@clerk/backend";
 import { Request } from "express";
 import { IS_PUBLIC_KEY } from "./decorators/public.decorator";
+import { Role } from "./types/roles.type";
 
 @Injectable()
 export class ClerkAuthGuard implements CanActivate {
@@ -40,10 +41,11 @@ export class ClerkAuthGuard implements CanActivate {
 
             req.user = {
                 userId: payload.sub,
-                role: (payload as any).metadata?.role,
+                // role: (payload as any).metadata?.role,
+                role: (payload.metadata as { role?: Role })?.role,
             };
 
-            console.log("User role:", (payload as any).metadata?.role);
+            console.log("User role:", (payload.metadata as { role?: Role })?.role);
 
             return true;
         } catch (err) {
