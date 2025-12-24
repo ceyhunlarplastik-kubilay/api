@@ -15,6 +15,7 @@ import { ColorModule } from './color/color.module';
 import { MaterialModule } from './material/material.module';
 import { SupplierMappingModule } from './supplier-mapping/supplier-mapping.module';
 import * as Joi from 'joi';
+import { ClerkModule } from './clerk/clerk.module';
 
 @Module({
   imports: [
@@ -41,7 +42,8 @@ import * as Joi from 'joi';
     ProductVersionModule,
     ColorModule,
     MaterialModule,
-    SupplierMappingModule
+    SupplierMappingModule,
+    ClerkModule
   ],
   controllers: [AppController],
   providers: [
