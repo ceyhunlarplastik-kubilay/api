@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { zMongoId } from "src/common/validation/zod-mongo-id";
-import { MeasurementType } from "../product.schema";
+import { MeasurementType, ProductAssetType } from "../product.schema";
 
 export const ProductMeasurementSchema = z
     .object({
@@ -14,7 +14,7 @@ export const ProductMeasurementSchema = z
         pitch: z.coerce.number().min(0).optional(),
     })
     .superRefine((m, ctx) => {
-        const linearTypes = [MeasurementType.DIAMETER, MeasurementType.THICKNESS, MeasurementType.LENGTH, MeasurementType.WIDTH];
+        const linearTypes = [MeasurementType.DIAMETER, MeasurementType.THICKNESS, MeasurementType.PROFILE_THICKNESS, MeasurementType.LENGTH, MeasurementType.WIDTH];
 
         if (linearTypes.includes(m.type as any)) {
             if (m.value === undefined) {
@@ -32,6 +32,15 @@ export const ProductMeasurementSchema = z
         }
     });
 
+export const ProductAssetSchema = z.object({
+    type: z.enum(Object.values(ProductAssetType) as [string, ...string[]]),
+    key: z.string().min(1),
+    url: z.url(),
+    mimeType: z.string().optional(),
+    size: z.number().min(0).optional(),
+    isPrimary: z.boolean().default(false).optional(),
+});
+
 export const CreateProductVariantSchema = z.object({
     rawCode: z.string().min(1),
     versionCode: z.string().min(1),
@@ -40,6 +49,7 @@ export const CreateProductVariantSchema = z.object({
     colorId: zMongoId,
 
     measurements: z.array(ProductMeasurementSchema).min(1),
+    assets: z.array(ProductAssetSchema).default([]),
 });
 
 export const CreateProductSchema = z.object({
@@ -51,6 +61,11 @@ export const CreateProductSchema = z.object({
 
     categoryId: zMongoId,
     seriesNumber: z.string().min(1),
+
+    mainImage: z.object({
+        url: z.url(),
+        s3Key: z.string().min(1),
+    }).optional(),
 
     variants: z.array(CreateProductVariantSchema).min(1),
 });

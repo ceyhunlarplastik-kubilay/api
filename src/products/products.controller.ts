@@ -5,7 +5,9 @@ import { AddVariantSchema, type AddVariantDto } from "./dto/add-variant.dto";
 import { UpdateVariantSchema, type UpdateVariantDto } from "./dto/update-variant-dto";
 import { ProductsService } from './products.service';
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
+import { Public } from "../auth/decorators/public.decorator";
 
+@Public()
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) { }
@@ -117,6 +119,7 @@ export class ProductsController {
   }
 
   // 5) productKey altında variant listesi (paginate + populate)
+
   @Get("by-key/:productKey/variants")
   listVariants(
     @Param("productKey") productKey: string,

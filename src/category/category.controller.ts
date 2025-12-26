@@ -8,7 +8,9 @@ import type { UpdateCategoryDto } from "./dto/update-category.dto";
 
 import { Types } from "mongoose";
 import { CategoryExistsPipe } from "./pipes/category-exists.pipe";
+import { Public } from "../auth/decorators/public.decorator";
 
+@Public()
 @Controller('category')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) { }

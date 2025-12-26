@@ -4,7 +4,7 @@ import type { UpdateProductDto } from './dto/update-product.dto';
 
 import { Model, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
-import { Product, ProductDocument, MeasurementType } from "./product.schema";
+import { Product, ProductDocument, MeasurementType, ProductAssetType } from "./product.schema";
 
 import { Category, CategoryDocument } from "../category/category.schema";
 import { SupplierMapping, SupplierMappingDocument } from "../supplier-mapping/supplier-mapping.schema";
@@ -61,6 +61,7 @@ export class ProductsService {
         description: dto.description,
         categoryId: category._id,
         seriesNumber: dto.seriesNumber,
+        mainImage: dto.mainImage,
         variants: [],
       });
     }
@@ -130,6 +131,12 @@ export class ProductsService {
           nominal: m.nominal,
           pitch: m.pitch,
         })),
+        assets: variant.assets?.map(a => ({
+          ...a,
+          s3Key: a.key, // Map DTO key to Schema s3Key
+          type: a.type as ProductAssetType,
+          createdAt: new Date(),
+        })) ?? [],
       });
     }
 
@@ -185,26 +192,6 @@ export class ProductsService {
       throw new ConflictException(`Variant ${dto.rawCode} already exists`);
     }
 
-    /*     product.variants.push({
-          rawCode: dto.rawCode,
-          supplierCode: parsed.supplierCode,
-          supplierId: mapping.supplierId,
-          versionCode: dto.versionCode,
-          materialId: new Types.ObjectId(dto.materialId),
-          colorId: new Types.ObjectId(dto.colorId),
-          measurements: dto.measurements.map((m) => ({
-            code: m.code,
-            type: m.type as MeasurementType,
-            value: m.value,
-            unit: m.unit,
-            nominal: m.nominal,
-            pitch: m.pitch,
-          })),
-        });
-    
-        await product.save();
-        return product; */
-
     const result = await this.productModel.updateOne(
       {
         _id: productId,
@@ -227,6 +214,12 @@ export class ProductsService {
               nominal: m.nominal,
               pitch: m.pitch,
             })),
+            assets: dto.assets?.map(a => ({
+              ...a,
+              s3Key: a.key, // Map DTO key to Schema s3Key
+              type: a.type as ProductAssetType,
+              createdAt: new Date(),
+            })) ?? [],
           },
         },
       }
@@ -314,9 +307,25 @@ export class ProductsService {
       },
 
       /**
+       * 10.2 ile 10.11 arasındaki string sort için
+       */
+      {
+        $addFields: {
+          productKeyParts: {
+            $map: {
+              input: { $split: ["$productKey", "."] },
+              as: "part",
+              in: { $toInt: "$$part" }
+            }
+          }
+        }
+      },
+
+      /**
        * Pagination
        */
-      { $sort: { productKey: 1 } },
+      // { $sort: { productKey: 1 } },
+      { $sort: { productKeyParts: 1 } },
       { $skip: skip },
       { $limit: limit },
     ];
@@ -540,6 +549,15 @@ export class ProductsService {
         unit: m.unit,
         nominal: m.nominal,
         pitch: m.pitch,
+      }));
+    }
+
+    if (updateVariantDto.assets) {
+      update["variants.$[v].assets"] = updateVariantDto.assets.map(a => ({
+        ...a,
+        s3Key: a.key, // Map DTO key to Schema s3Key
+        type: a.type as ProductAssetType,
+        createdAt: new Date(),
       }));
     }
 

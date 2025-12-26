@@ -26,6 +26,10 @@ import { ClerkModule } from './clerk/clerk.module';
         NODE_ENV: Joi.string().valid('local', 'development', 'production').default('local'),
         MONGO_URI: Joi.string().required(),
         CLERK_SECRET_KEY: Joi.string().required(),
+        /* AWS_REGION: Joi.string().required(),
+        AWS_ACCESS_KEY_ID: Joi.string().required(),
+        AWS_SECRET_ACCESS_KEY: Joi.string().required(),
+        AWS_S3_BUCKET_NAME: Joi.string().required(), */
       }),
     }),
 

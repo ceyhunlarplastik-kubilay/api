@@ -7,9 +7,22 @@ import { HydratedDocument, Types } from "mongoose";
 export enum MeasurementType {
     DIAMETER = "DIAMETER",
     THICKNESS = "THICKNESS",
+    PROFILE_THICKNESS = "PROFILE_THICKNESS",
     LENGTH = "LENGTH",
     WIDTH = "WIDTH",
     METRIC = "METRIC",
+}
+
+/**
+ * Product Asset Type'ları
+ */
+export enum ProductAssetType {
+    IMAGE = "IMAGE",
+    GIF = "GIF",
+    TECHNICAL_DRAWING = "TECHNICAL_DRAWING",
+    CERTIFICATE = "CERTIFICATE",
+    MODEL_3D = "MODEL_3D",
+    VIDEO = "VIDEO",
 }
 
 export type ProductDocument = HydratedDocument<Product>;
@@ -30,6 +43,41 @@ const ProductMeasurementSchema = {
     pitch: { type: Number, min: 0 },
 } as const;
 
+
+/**
+ * Embedded Product Asset (Variant'a bağlı)
+ */
+const ProductAssetSchema = {
+    type: {
+        type: String,
+        enum: Object.values(ProductAssetType),
+        required: true,
+    },
+
+    key: {
+        type: String,
+        required: true,
+        trim: true,
+        // S3 key / path (ileride)
+    },
+
+    url: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+
+    mimeType: { type: String, trim: true },
+    size: { type: Number, min: 0 }, // bytes
+
+    // UI için
+    isPrimary: { type: Boolean, default: false },
+
+    createdAt: { type: Date, default: Date.now },
+} as const;
+
+
+
 /**
  * Embedded Product Variant (SKU)
  */
@@ -49,7 +97,7 @@ const ProductVariantSchema = {
     },
 
     // SupplierMapping ile resolve edilen gerçek firma
-    supplierId: { type: Types.ObjectId, ref: "Supplier", required: true, index: true },
+    supplierId: { type: Types.ObjectId, ref: "Supplier", required: true },
 
     // V1, V2 ... (product'a özel)
     versionCode: { type: String, required: true, trim: true },
@@ -58,6 +106,11 @@ const ProductVariantSchema = {
     colorId: { type: Types.ObjectId, ref: "Color", required: true },
 
     measurements: { type: [ProductMeasurementSchema], required: true, default: [] },
+
+    assets: {
+        type: [ProductAssetSchema],
+        default: [],
+    },
 } as const;
 
 @Schema({ timestamps: true })
@@ -83,6 +136,18 @@ export class Product {
     @Prop({ type: String, required: true, trim: true, index: true })
     seriesNumber: string;
 
+    @Prop({
+        type: {
+            url: { type: String, required: true },
+            s3Key: { type: String, required: true },
+        },
+        _id: false,
+    })
+    mainImage?: {
+        url: string;
+        s3Key: string;
+    };
+
     /**
      * Ürün varyantları (SKU’lar)
      */
@@ -101,6 +166,16 @@ export class Product {
             unit?: string;
             nominal?: number;
             pitch?: number;
+        }>;
+        assets: Array<{
+            type: ProductAssetType;
+            url: string;
+            s3Key: string;
+            filename?: string;
+            mimeType?: string;
+            size?: number;
+            issuedAt?: Date;
+            expiresAt?: Date;
         }>;
     }>;
 }

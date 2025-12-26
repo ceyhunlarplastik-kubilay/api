@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { zMongoId } from "src/common/validation/zod-mongo-id";
-import { ProductMeasurementSchema } from "./create-product.dto";
+import { ProductMeasurementSchema, ProductAssetSchema } from "./create-product.dto";
 
 export const UpdateVariantSchema = z.object({
     // versionCode değişebilir mi? Domain kararına göre:
@@ -11,6 +11,7 @@ export const UpdateVariantSchema = z.object({
     colorId: zMongoId.optional(),
 
     measurements: z.array(ProductMeasurementSchema).min(1).optional(),
+    assets: z.array(ProductAssetSchema).default([]).optional(),
 }).strict();
 
 export type UpdateVariantDto = z.infer<typeof UpdateVariantSchema>;
