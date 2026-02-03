@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
-import { Product, ProductSchema } from '../products/product.schema';
-import { AddProductAssetsMigration } from './001-add-product-assets.migration';
+import { Category, CategorySchema } from '../category/category.schema';
+// import { AddProductAssetsMigration } from './001-add-product-assets.migration';
+// import { AddProductSlugMigration } from "./002-add-product-slug.migration";
+import { AddCategorySlugMigration } from "./003-add-category-slug.migration";
 
 @Module({
-    providers: [AddProductAssetsMigration],
+    providers: [AddCategorySlugMigration],
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
@@ -19,7 +21,7 @@ import { AddProductAssetsMigration } from './001-add-product-assets.migration';
             }),
             inject: [ConfigService],
         }),
-        MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }])
+        MongooseModule.forFeature([{ name: Category.name, schema: CategorySchema }])
     ],
 })
 export class MigrationsModule { }

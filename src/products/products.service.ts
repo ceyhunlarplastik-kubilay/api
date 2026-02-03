@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException, ConflictException, Injectable } from '@nestjs/common';
+import { slugify } from "../common/utils/slugify";
 import type { CreateProductDto } from './dto/create-product.dto';
 import type { UpdateProductDto } from './dto/update-product.dto';
 
@@ -58,6 +59,7 @@ export class ProductsService {
       product = await this.productModel.create({
         productKey: dto.productKey,
         name: dto.name,
+        slug: slugify(dto.name),
         description: dto.description,
         categoryId: category._id,
         seriesNumber: dto.seriesNumber,
@@ -283,6 +285,8 @@ export class ProductsService {
           _id: "$productKey",
 
           name: { $first: "$name" },
+          description: { $first: "$description" },     // ✅ EKLE
+          mainImage: { $first: "$mainImage" },  // ✅ EKLE
           categoryId: { $first: "$categoryId" },
           seriesNumber: { $first: "$seriesNumber" },
 
@@ -299,6 +303,8 @@ export class ProductsService {
           _id: 0,
           productKey: "$_id",
           name: 1,
+          description: 1,     // ✅ EKLE
+          mainImage: 1,  // ✅ EKLE
           categoryId: 1,
           seriesNumber: 1,
           supplierCount: { $size: "$supplierCodes" },
@@ -369,7 +375,24 @@ export class ProductsService {
   }
 
   async update(id: string, updateProductDto: UpdateProductDto) {
-    return this.productModel.findOneAndUpdate({ _id: id }, updateProductDto, { new: true });
+    const product = await this.productModel.findById(id);
+
+    if (!product) {
+      throw new NotFoundException(`Product with id ${id} not found`);
+    }
+
+    // 👉 name değiştiyse slug da güncellensin
+    if (
+      updateProductDto.name &&
+      updateProductDto.name !== product.name
+    ) {
+      product.slug = slugify(updateProductDto.name);
+    }
+
+    // Diğer alanları merge et
+    Object.assign(product, updateProductDto);
+
+    return await product.save();
   }
 
   async remove(id: string) {

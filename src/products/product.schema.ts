@@ -125,6 +125,15 @@ export class Product {
     @Prop({ required: true, trim: true })
     name: string;
 
+    @Prop({
+        type: String,
+        required: true,
+        trim: true,
+        lowercase: true,
+        index: true,
+    })
+    slug: string;
+
     @Prop({ trim: true })
     description?: string;
 
@@ -186,6 +195,7 @@ export const ProductSchema = SchemaFactory.createForClass(Product);
  * Aynı rawCode (SKU) sistemde bir kere olabilir
  */
 ProductSchema.index({ "variants.rawCode": 1 }, { unique: true, sparse: true });
+ProductSchema.index({ categoryId: 1, slug: 1 });
 
 /**
  * SupplierCode aynı productKey içinde birden fazla olabilir (B/C/F/J)

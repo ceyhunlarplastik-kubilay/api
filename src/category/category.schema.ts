@@ -12,6 +12,17 @@ export class Category {
     @Prop({ required: true, trim: true })
     name: string;
 
+    @Prop({
+        type: String,
+        required: true,
+        trim: true,
+        lowercase: true,
+        index: true,
+        unique: true, // ⬅️ BUNU EKLEMENİ ÖNERİRİM
+    })
+    slug: string;
+
+
     @Prop()
     description?: string;
 }
